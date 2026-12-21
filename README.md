@@ -1,171 +1,155 @@
 # BuildBuddy
 
-[![Twitter Follow](https://img.shields.io/badge/follow-%40JBPlatform-1DA1F2?logo=twitter)](https://twitter.com/JBPlatform)
-[![Developers Forum](https://img.shields.io/badge/JetBrains%20Platform-Join-blue)][jb:forum]
+A little fun for every Gradle build. BuildBuddy gives you a pet that lives in Android Studio
+and reacts to your builds, unlockable achievements, a "Wrapped"-style report of the time you
+spent waiting on Gradle, and an opt-in "What's new" dialog for your Android apps.
 
-## Overview
+Install the Android Studio plugin once and it works in every Gradle project on the machine,
+including builds you run from the terminal. No project changes are needed.
 
-This repository implements an IntelliJ Platform plugin.
+> **Status:** pre-release (0.1.0). Everything below is implemented, but the plugins are not on
+> JetBrains Marketplace or the Gradle Plugin Portal yet; build them from source for now.
 
-## Demo Functionality
+## Features
 
-The sample plugin adds a `My Tool Window` tool window with a simple functionality of shuffling a random number.
+### Build Pet
 
-## Plugin structure
+A code-drawn cat, dog, panda or storm dragon walks along the bottom of the Terminal and Build
+tool windows, with its own home in the corner.
 
-A generated project contains the following content structure:
+- **Reacts to every build:** it hops with hearts on a success, gets fireworks when you fix a
+  broken build, cries on a failure, and looks sick after five failures in a row.
+- **Naps:** it goes home after five quiet minutes, or while a build runs much longer than usual,
+  and comes out when the build ends.
+- **Grows** with experience from Newborn to Legend (the dragon starts as an egg).
+- **Can be played with:** its eyes follow the mouse, and you can click it, pick it up and throw it.
+- **Optional desktop mode (Windows):** the pet leaves the IDE and roams the whole screen, walking
+  the taskbar and jumping onto window title bars.
+
+The overlay passes clicks through to the terminal everywhere except over the pet, its home or
+its speech bubble.
+
+### Achievements
+
+Fourteen badges for build moments, such as Night Owl, Phoenix (green after five failures) and
+Speed Demon (green in under ten seconds), plus a few hidden ones. Unlocks print in the console
+and pop up as a notification in the IDE, even when earned from the terminal.
+
+### Gradle Wrapped
+
+A monthly or yearly report of your builds, styled after Spotify Wrapped: total time waited,
+success rate, longest build, favourite hour, best green streak, cache savings, top projects and
+your "build personality". It renders as a 1080 × 1350 card you can save as a PNG.
 
 ```
-.
-├── .run/                   Predefined Run/Debug Configurations
-├── gradle
-│   ├── wrapper/            Gradle Wrapper
-│   ├── libs.versions.toml  Version catalog
-├── src                     Plugin sources
-│   └── main
-│       ├── kotlin/         Kotlin production sources
-│       └── resources/      Plugin resources
-│           ├── META-INF/   Plugin configuration file and logo
-│           └── messages/   Message bundles
-├── .gitignore              Git ignoring rules
-├── build.gradle.kts        Gradle build configuration
-├── gradle.properties       Gradle configuration properties
-├── gradlew                 *nix Gradle Wrapper script
-├── gradlew.bat             Windows Gradle Wrapper script
-├── README.md               This file
-└── settings.gradle.kts     Gradle project settings
+gradlew buildbuddyWrapped               # this month
+gradlew buildbuddyWrapped -Pperiod=2026 # a whole year
 ```
 
-In addition to the configuration files, the most crucial part is the `src` directory, which contains our implementation
-and the manifest for our plugin – [plugin.xml][file:plugin.xml].
+It is also in Android Studio under **View → Tool Windows → BuildBuddy**.
 
-> [!NOTE]
-> To use Java in your plugin, create the `/src/main/java` directory.
+### What's New (opt-in)
 
-The plugin logo is placed in `src/main/resources/META-INF/pluginIcon.svg`.
-See [Plugin Logo][docs:logo] for more information and logo requirements.
+Generates a ready-to-use "What's new in this version" dialog for an Android app. It does nothing
+unless you turn it on for a project:
 
-## Build script
-
-The [build.gradle.kts][file:build.gradle.kts] is the core of the project definition.
-It applies three Gradle plugins:
-
-| Plugin                            | Description                                                                      |
-|-----------------------------------|----------------------------------------------------------------------------------|
-| `org.jetbrains.kotlin.jvm`        | Adds Kotlin support                                                              |
-| `org.jetbrains.changelog`         | Simplifies patching the [CHANGELOG.md][file:CHANGELOG.md] file                   |
-| `org.jetbrains.intellij.platform` | The [IntelliJ Platform Gradle Plugin][docs:intellij-platform-gradle-plugin-docs] |
-
-The `intellijPlatform` dependencies block selects the IDE to compile against:
-
-```kotlin
-intellijIdeaCommunity("2023.1.7") // the oldest supported platform (since-build 231)
+```properties
+# gradle.properties of the project
+buildbuddy.whatsNew=true
 ```
 
-See [Target Versions][docs:target-version] for more information.
+Notes come from a `whatsnew.md` file in the app module (one bullet per line), or, if there is
+none, from your `feat:` and `fix:` commit subjects since the last git tag. Then call this once
+from your main Activity:
 
-The `intellijPlatform` dependencies block also contains a dependency on the platform testing framework:
-
-```kotlin
-testFramework(TestFrameworkType.Platform)
+```java
+BuildBuddyWhatsNew.showIfNew(this);
 ```
 
-See [Testing][docs:testing] for more information
+The dialog shows once per `versionCode` and uses only framework classes, so it adds no library
+to your app. Commit subjects end up in the shipped APK, so prefer the curated `whatsnew.md`.
 
-## Plugin configuration file
+> The generated class only exists on machines where BuildBuddy is installed. Don't enable this
+> for an app that CI or teammates build without BuildBuddy until the plugin is on the Gradle
+> Plugin Portal.
 
-The plugin configuration file is a [plugin.xml][file:plugin.xml] file located in the `src/main/resources/META-INF`
-directory.
-It provides general information about the plugin, its dependencies, extensions, and listeners.
+## Install from source
 
-You can read more about this file in the [Plugin Configuration File][docs:plugin.xml] section of our documentation.
+Requirements: JDK 17 or newer to build; Android Studio Hedgehog (2023.1) or IntelliJ IDEA 2023.1
+or newer; Gradle 8.1 or newer in your projects.
 
-### Plugin ID and name
+```
+gradlew :studio-plugin:buildPlugin
+```
 
-Generated plugin ID and name may require adjustment.
+Then in Android Studio: **Settings → Plugins → ⚙ → Install Plugin from Disk…** and pick the zip in
+`studio-plugin/build/distributions/`.
 
-These values are generated based on _Group ID_ and _Artifact ID_ provided in the IDE Plugin wizard.
-It is recommended to review `<id>` and `<name>` elements in the plugin.xml file, and adjust them if needed.
+On first start the plugin copies its Gradle plugin jar to `~/.buildbuddy/lib/` and writes an init
+script to `~/.gradle/init.d/buildbuddy.gradle` (or under `GRADLE_USER_HOME`). A notification
+tells you it did. Settings live under **Settings → Tools → BuildBuddy**.
 
-Please note that Gradle properties `rootProject.name` and `project.group` don't need to match the `<id>` and `<name>`
-elements.
-There is no IntelliJ Platform-related reason they should as they serve different functions.
+Terminal-only users can install by hand: copy [`docs/buildbuddy.init.gradle`](docs/buildbuddy.init.gradle)
+into `~/.gradle/init.d/`, build the jar with `gradlew :gradle-plugin:jar`, and point the script's
+classpath at it.
 
-## Predefined Run/Debug configurations
+## Privacy
 
-Within the default project structure, there is a `.run` directory provided containing predefined *Run/Debug
-configurations* that expose corresponding Gradle tasks:
+Everything stays on your machine. BuildBuddy makes no network calls and has no telemetry.
 
-| Configuration name  | Description                                                                                                                                                                           |
-|---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Run IDE with Plugin | Runs [`:runIde`][docs:intellij-platform-gradle-plugin-runIde] IntelliJ Platform Gradle Plugin task. Use the *Debug* icon for plugin debugging.                                        |
-| Run Tests           | Runs [`:check`][gradle:lifecycle-tasks] Gradle task.                                                                                                                                  |
-| Run Verifications   | Runs [`:verifyPlugin`][docs:intellij-platform-gradle-plugin-verifyPlugin] IntelliJ Platform Gradle Plugin task to check the plugin compatibility against the specified IntelliJ IDEs. |
+Build records live in `~/.buildbuddy/` (override with `BUILDBUDDY_HOME`). They store no paths
+(projects are identified by a hash) and no error messages (only the exception class name), since
+messages often contain paths or secrets.
 
-> [!NOTE]
-> You can find the logs from the running task in the `idea.log` tab.
+## Turning it off
 
-## Publishing the plugin
+BuildBuddy is designed never to fail or noticeably slow a build: every entry point catches its
+own errors and logs them at info level. If you still want it off:
 
-> [!TIP]
-> Make sure to follow all guidelines listed in [Publishing a Plugin][docs:publishing] to follow all recommended and
-> required steps.
+| To turn off | Do this |
+| --- | --- |
+| Everywhere | Untick **Enable BuildBuddy** in its settings, or delete `~/.gradle/init.d/buildbuddy.gradle` |
+| For one shell or build | Set the environment variable `BUILDBUDDY_DISABLED=1` |
+| For one project | Add `buildbuddy.enabled=false` to its `gradle.properties` |
+| On CI | Nothing to do: it is off whenever `CI` is set |
 
-Releasing a plugin to [JetBrains Marketplace](https://plugins.jetbrains.com) is a straightforward operation that uses
-the `publishPlugin` Gradle task provided by
-the [intellij-platform-gradle-plugin][docs:intellij-platform-gradle-plugin-docs].
+Disabling or uninstalling the IDE plugin removes the init script.
 
-You can also upload the plugin to the [JetBrains Plugin Repository](https://plugins.jetbrains.com/plugin/upload)
-manually via UI.
+## Project layout
 
-## Useful links
+Feature logic is pure Kotlin in `core-*` modules; the Gradle plugin, the IDE plugin and the
+desktop companion are thin hosts around it. The `checkCorePurity` task fails the build if a core
+module imports Gradle, IntelliJ, AWT or Compose types.
 
-- [IntelliJ Platform SDK Plugin SDK][docs]
-- [IntelliJ Platform Gradle Plugin Documentation][docs:intellij-platform-gradle-plugin-docs]
-- [IntelliJ Platform Explorer][jb:ipe]
-- [JetBrains Marketplace Quality Guidelines][jb:quality-guidelines]
-- [IntelliJ Platform UI Guidelines][jb:ui-guidelines]
-- [JetBrains Marketplace Paid Plugins][jb:paid-plugins]
-- [IntelliJ SDK Code Samples][gh:code-samples]
+| Module | What it holds |
+| --- | --- |
+| `core-model` | Data types: build records, pet state, achievements, config |
+| `core-engine` | Pet rules, achievement catalogue, Wrapped aggregation, What's New notes |
+| `core-store` | Reading and writing `~/.buildbuddy/` with locking and atomic writes |
+| `core-render` | Console lines, the Wrapped HTML card, the generated What's New source |
+| `core-pet` | Pet simulation and vector drawing through the `PetCanvas` interface |
+| `core-host` | State watching and pet session code shared by the IDE and the companion |
+| `render-java2d` | `PetCanvas` for Java2D, plus the pet lab |
+| `gradle-plugin` | The settings plugin applied to every build by the init script |
+| `studio-plugin` | The Android Studio / IntelliJ plugin |
+| `companion-app` | The Windows desktop companion |
 
-[docs]: https://plugins.jetbrains.com/docs/intellij
+The pet design is specified by an interactive prototype, [`docs/prototype/pets.html`](docs/prototype/pets.html);
+open it in a browser. The plan is in [`docs/PLAN.md`](docs/PLAN.md) and the reasoning behind
+non-obvious choices in [`docs/decisions.md`](docs/decisions.md).
 
-[docs:plugin.xml]: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html?from=IJPluginReadmeFile
+## Development
 
-[docs:publishing]: https://plugins.jetbrains.com/docs/intellij/publishing-plugin.html?from=IJPluginReadmeFile
+| Task | Command |
+| --- | --- |
+| Build and run all tests | `gradlew check` |
+| Gradle plugin functional tests | `gradlew :gradle-plugin:functionalTest` |
+| Try the IDE plugin in a sandbox IDE | `gradlew :studio-plugin:runIde` |
+| Build the IDE plugin zip | `gradlew :studio-plugin:buildPlugin` |
+| Open the pet lab (every species, pose and stage) | `gradlew :render-java2d:runPetLab` |
+| Render pet reference PNGs | `gradlew :render-java2d:renderReferences` |
+| Update the pet golden records | `gradlew :core-pet:test -Dbuildbuddy.updateGolden=true` |
 
-[docs:intellij-platform-gradle-plugin-docs]: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin.html?from=IJPluginReadmeFile
-
-[docs:intellij-platform-gradle-plugin-runIde]: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-tasks.html?from=IJPluginReadmeFile#runIde
-
-[docs:intellij-platform-gradle-plugin-verifyPlugin]: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-tasks.html?from=IJPluginReadmeFile#verifyPlugin
-
-[docs:logo]: https://plugins.jetbrains.com/docs/intellij/plugin-icon-file.html?from=IJPluginReadmeFile
-
-[docs:target-version]: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-dependencies-extension.html?from=IJPluginReadmeFile#target-versions
-
-[docs:testing]: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-dependencies-extension.html?from=IJPluginReadmeFile#testing
-
-[file:build.gradle.kts]: ./build.gradle.kts
-
-[file:CHANGELOG.md]: ./CHANGELOG.md
-
-[file:gradle.properties]: ./gradle.properties
-
-[file:plugin.xml]: ./src/main/resources/META-INF/plugin.xml
-
-[gh:code-samples]: https://github.com/JetBrains/intellij-sdk-code-samples
-
-[gradle:lifecycle-tasks]: https://docs.gradle.org/current/userguide/java_plugin.html#lifecycle_tasks
-
-[jb:github]: https://github.com/JetBrains/.github/blob/main/profile/README.md
-
-[jb:forum]: https://platform.jetbrains.com/
-
-[jb:quality-guidelines]: https://plugins.jetbrains.com/docs/marketplace/quality-guidelines.html
-
-[jb:paid-plugins]: https://plugins.jetbrains.com/docs/marketplace/paid-plugins-marketplace.html
-
-[jb:ipe]: https://jb.gg/ipe
-
-[jb:ui-guidelines]: https://jetbrains.github.io/ui
+Tests never touch your real `~/.gradle` or `~/.buildbuddy`; they set `GRADLE_USER_HOME` and
+`BUILDBUDDY_HOME` to temp folders. BuildBuddy must pass with `--configuration-cache`, on a cold
+run and on a cache hit.
