@@ -156,6 +156,11 @@ Tests never touch your real `~/.gradle` or `~/.buildbuddy`; they set `GRADLE_USE
 `BUILDBUDDY_HOME` to temp folders. BuildBuddy must pass with `--configuration-cache`, on a cold
 run and on a cache hit.
 
+## Contributing
+
+Open pull requests against the **`develop`** branch, not `main`. CI must pass and the maintainer
+must approve before a pull request is merged. `develop` is merged into `main` for releases.
+
 ## License
 
 Copyright 2026 TharunSai3508. Licensed under the [Apache License 2.0](LICENSE).
