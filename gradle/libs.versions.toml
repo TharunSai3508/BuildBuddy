@@ -1,0 +1,19 @@
+[versions]
+kotlin = "2.2.21"
+junit5 = "5.11.4"
+junitPlatform = "1.11.4"
+# Only for the IntelliJ test framework, whose JUnit 5 launcher still loads junit.framework.TestCase.
+junit4 = "4.13.2"
+# Compiled against the public AGP gradle-api only, and only as compileOnly.
+agp = "8.7.3"
+# Desktop companion only: Win32 window edges and click-through.
+jna = "5.15.0"
+
+[libraries]
+kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit5" }
+junit-jupiter-params = { module = "org.junit.jupiter:junit-jupiter-params", version.ref = "junit5" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junitPlatform" }
+junit4 = { module = "junit:junit", version.ref = "junit4" }
+agp-gradle-api = { module = "com.android.tools.build:gradle-api", version.ref = "agp" }
+jna-platform = { module = "net.java.dev.jna:jna-platform", version.ref = "jna" }

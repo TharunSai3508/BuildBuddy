@@ -1,0 +1,28 @@
+// buildbuddy.gradle - managed by BuildBuddy for Android Studio.
+// Delete this file, or set BUILDBUDDY_DISABLED=1, to turn BuildBuddy off.
+//
+// For a manual install, copy this file to $GRADLE_USER_HOME/init.d/buildbuddy.gradle
+// (usually ~/.gradle/init.d/) and point the classpath below at the plugin jar.
+//
+// Two deliberate choices, both verified in gradle-plugin's functional tests:
+//   * Groovy, not .kts: an init script is compiled on every build and Groovy is cheaper.
+//   * The plugin is applied by CLASS, not by id. An init script's classpath is not part of the
+//     plugin-resolution scope of a settings script, so apply("dev.buildbuddy.settings") fails
+//     with UnknownPluginException; the class on the initscript classloader works.
+import dev.buildbuddy.gradle.BuildBuddySettingsPlugin
+
+initscript {
+    dependencies {
+        classpath files("REPLACE_WITH_HOME/.buildbuddy/lib/buildbuddy-gradle-0.1.0.jar")
+    }
+}
+
+if (System.getenv("CI") == null && System.getenv("BUILDBUDDY_DISABLED") == null) {
+    beforeSettings { settings ->
+        try {
+            settings.pluginManager.apply(BuildBuddySettingsPlugin)
+        } catch (Throwable t) {
+            logger.info("BuildBuddy skipped: " + t.message)
+        }
+    }
+}

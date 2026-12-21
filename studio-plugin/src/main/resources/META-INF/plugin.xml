@@ -1,0 +1,75 @@
+<idea-plugin>
+    <id>dev.buildbuddy.studio</id>
+    <name>BuildBuddy</name>
+    <vendor>BuildBuddy</vendor>
+
+    <description><![CDATA[
+    A build pet, achievements and a monthly Wrapped for every Gradle build on your machine.<br/>
+    BuildBuddy adds one Gradle init script to your Gradle user home so builds from the IDE and
+    from a terminal are recorded. Everything stays on your computer; nothing is sent anywhere.
+    Turn it off in Settings | Tools | BuildBuddy, which removes the init script again.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.gradle</depends>
+    <!-- The Wrapped tab shows the card in JCEF when it is there and opens it externally when not. -->
+    <depends optional="true" config-file="buildbuddy-jcef.xml">com.intellij.modules.jcef</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <postStartupActivity implementation="dev.buildbuddy.studio.BuddyStartup"/>
+
+        <applicationConfigurable
+                id="dev.buildbuddy.settings"
+                parentId="tools"
+                displayName="BuildBuddy"
+                instance="dev.buildbuddy.studio.BuddyConfigurable"/>
+
+        <!-- Per project: one line in this project's gradle.properties. -->
+        <projectConfigurable
+                id="dev.buildbuddy.settings.whatsNew"
+                parentId="dev.buildbuddy.settings"
+                displayName="What's New"
+                instance="dev.buildbuddy.studio.whatsnew.WhatsNewProjectSettings"
+                nonDefaultProject="true"/>
+
+        <!-- WelcomeNotifier looks this group up by name. -->
+        <notificationGroup id="BuildBuddy" displayType="BALLOON"/>
+
+        <toolWindow
+                id="BuildBuddy"
+                anchor="bottom"
+                icon="/icons/buildbuddy.svg"
+                factoryClass="dev.buildbuddy.studio.BuddyToolWindowFactory"/>
+
+        <statusBarWidgetFactory
+                id="BuildBuddyPet"
+                implementation="dev.buildbuddy.studio.pet.PetStatusBarWidgetFactory"/>
+
+    </extensions>
+
+    <applicationListeners>
+        <listener class="dev.buildbuddy.studio.BuddyUninstallListener"
+                  topic="com.intellij.ide.plugins.DynamicPluginListener"/>
+        <listener class="dev.buildbuddy.studio.achievements.AchievementNotifier"
+                  topic="dev.buildbuddy.studio.BuddyStateListener"/>
+        <listener class="dev.buildbuddy.studio.companion.CompanionSettingsListener"
+                  topic="dev.buildbuddy.studio.BuddySettingsListener"/>
+        <listener class="dev.buildbuddy.studio.companion.CompanionStateListener"
+                  topic="dev.buildbuddy.studio.BuddyStateListener"/>
+    </applicationListeners>
+
+    <actions>
+        <!-- Tools → BuildBuddy, next to Settings → Tools → BuildBuddy. -->
+        <group id="BuildBuddy.ToolsMenu" text="BuildBuddy" popup="true" icon="/icons/buildbuddy.svg">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <action id="BuildBuddy.OpenWrapped" class="dev.buildbuddy.studio.OpenWrappedAction"
+                    text="Wrapped" description="Your Gradle Wrapped card for a month or a year"/>
+            <action id="BuildBuddy.OpenAchievements" class="dev.buildbuddy.studio.OpenAchievementsAction"
+                    text="Achievements" description="Every badge, earned or still to find"/>
+            <separator/>
+            <action id="BuildBuddy.OpenSettings" class="dev.buildbuddy.studio.OpenBuddySettingsAction"
+                    text="Settings…" description="Pet, name, naps, notifications and the on/off switch"
+                    icon="AllIcons.General.Settings"/>
+        </group>
+    </actions>
+</idea-plugin>
