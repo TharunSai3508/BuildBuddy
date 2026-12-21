@@ -18,6 +18,13 @@ add it implicitly in this setup (`compileClasspath` came back empty), so each mo
 distribution, and shipping a second copy inside an init-script jar would be a classpath hazard
 for every build on the machine.
 
+**CI runs `check` on Ubuntu and Windows (added 2026-12-21).** `.github/workflows/ci.yml`, JDK 17,
+`gradle/actions/setup-gradle` for caching (the IntelliJ Platform download is large). `check`
+includes the TestKit functional tests; the Android ones skip themselves when the runner has no
+SDK with `platforms/android-35`, so a missing SDK never fails CI. `verifyPlugin` is not part of
+`check` (it downloads three IDEs) and stays a manual step. `gradlew` is committed executable
+(`git update-index --chmod=+x`), since a commit from Windows would otherwise leave it 644.
+
 ## Phase 1 — Core model and store
 
 **A hand-rolled JSON codec.** The plugin jar is injected into every build on the machine, so a

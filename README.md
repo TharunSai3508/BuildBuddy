@@ -1,5 +1,7 @@
 # BuildBuddy
 
+[![CI](https://github.com/TharunSai3508/BuildBuddy/actions/workflows/ci.yml/badge.svg)](https://github.com/TharunSai3508/BuildBuddy/actions/workflows/ci.yml)
+
 A little fun for every Gradle build. BuildBuddy gives you a pet that lives in Android Studio
 and reacts to your builds, unlockable achievements, a "Wrapped"-style report of the time you
 spent waiting on Gradle, and an opt-in "What's new" dialog for your Android apps.
