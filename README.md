@@ -153,3 +153,7 @@ non-obvious choices in [`docs/decisions.md`](docs/decisions.md).
 Tests never touch your real `~/.gradle` or `~/.buildbuddy`; they set `GRADLE_USER_HOME` and
 `BUILDBUDDY_HOME` to temp folders. BuildBuddy must pass with `--configuration-cache`, on a cold
 run and on a cache hit.
+
+## License
+
+Copyright 2026 TharunSai3508. Licensed under the [Apache License 2.0](LICENSE).

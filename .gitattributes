@@ -1,0 +1,6 @@
+# Keep text files in LF everywhere; Windows batch files need CRLF.
+* text=auto eol=lf
+*.bat text eol=crlf
+
+*.jar binary
+*.png binary
